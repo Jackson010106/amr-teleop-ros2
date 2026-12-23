@@ -1,0 +1,59 @@
+amr_teleop_node:
+  ros__parameters:
+    # --- Mode & Interfaces (Verified Phase 3 on ros2gobot / DDSM115) ---
+    # Keep test_mode: true for dry-run verification before real hardware movement.
+    test_mode: true
+    command_topic: "/cmd_vel_stamped"
+    test_command_topic: "/teleop/cmd_vel_test"
+    # Existing diff_controller expects geometry_msgs/msg/TwistStamped.
+    command_msg_type: "twist_stamped"
+    command_frame_id: "base_footprint"
+    joy_topic: "/joy"
+    publish_rate_hz: 20.0
+
+    # --- Verified Zebronics Max Link Pro Mapping (PS4 mode 054c:05c4) ---
+    # Pair Raspberry Pi 5 in the SAME PS4/DS4 Bluetooth mode so indices match.
+    axes:
+      forward_trigger: 5                # R2: rest +1.0, full -1.0
+      reverse_trigger: 2                # L2: rest +1.0, full -1.0
+      steering: 0                       # Left Stick X: left +1.0, right -1.0
+      trigger_rest_value: 1.0
+      trigger_full_value: -1.0
+      steering_sign: 1.0                # +1.0 matches ROS REP-103 (+angular.z = left)
+      invert_steering_in_reverse: false # false = standard ROS yaw-rate steering
+
+    buttons:
+      arm_toggle: 9                     # Options (press to arm / disarm)
+      deadman: 4                        # L1 (hold to enable motion while armed)
+      emergency_disable: 1              # Circle (instant disarm)
+      forward_trigger_btn: 7            # R2 digital flag (reference)
+      reverse_trigger_btn: 6            # L2 digital flag (reference)
+
+    # --- Velocity Limits (PLACEHOLDER - verify for DDSM115 before hardware tests) ---
+    max_forward_speed: 0.25             # m/s
+    max_reverse_speed: 0.15             # m/s
+    max_angular_velocity: 0.60          # rad/s
+
+    # --- Input Conditioning ---
+    # NOTE: joy_node must run with deadzone: 0.0; dead zones are applied here instead.
+    trigger_deadzone: 0.05              # normalized [0.0, 1.0]
+    joystick_deadzone: 0.05             # clears observed -0.004 resting stick bias
+    steering_sensitivity: 1.0
+    steering_expo: 1.0                  # 1.0 = linear, >1.0 = gentler center response
+    input_filter_alpha: 0.35            # EMA low-pass factor (1.0 = unfiltered)
+
+    # --- Acceleration / Deceleration Limits ---
+    linear_accel_limit: 0.40            # m/s^2
+    linear_decel_limit: 0.80            # m/s^2
+    angular_accel_limit: 1.00           # rad/s^2
+    angular_decel_limit: 2.00           # rad/s^2
+
+    # --- Safety & Timeouts ---
+    # Software safety does NOT replace a physical power-cutting E-stop button.
+    software_enabled: true              # Set false to lock output strictly at zero
+    reverse_enabled: true               # Set false to inhibit reverse motion
+    controller_timeout_sec: 0.50        # Stale /joy timeout -> zero + FAULT_STOP
+    command_timeout_sec: 0.50           # Watchdog timeout threshold
+    zero_angular_on_conflict: true      # R2 + L2 together zeros angular velocity too
+    immediate_zero_on_disable: true     # Safety drop bypasses decel ramp (instant 0)
+    require_triggers_released_to_arm: true

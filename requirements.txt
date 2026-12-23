@@ -1,0 +1,5 @@
+# All runtime dependencies are standard ROS 2 Jazzy packages declared in package.xml:
+#   rclpy, sensor_msgs, geometry_msgs, joy, launch, launch_ros, ament_index_python
+# Test dependencies (apt / ROS 2):
+#   python3-pytest, ament_copyright, ament_flake8, ament_pep257
+# No external PyPI packages are required.
